@@ -52,8 +52,8 @@ export function AddSeatsForm({ event, token, onAdded }: AddSeatsFormProps) {
   }
 
   return (
-    <section aria-labelledby="add-seats-heading" className="mt-10 border-t border-line pt-8">
-      <h3 id="add-seats-heading" className="font-display text-xl">
+    <section aria-labelledby="add-seats-heading" className="mt-8 rounded-[1.75rem] border border-line bg-lavender/45 p-5">
+      <h3 id="add-seats-heading" className="text-xl font-extrabold">
         Add seats
       </h3>
       <p className="mt-1 text-sm text-muted">

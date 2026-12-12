@@ -155,7 +155,7 @@ export function EventForm({ mode, initial, token, onSaved }: EventFormProps) {
           label="Ticket price"
           name="ticketPrice"
           inputMode="decimal"
-          placeholder="45.00"
+          placeholder="999.00"
           value={values.ticketPrice}
           onChange={(event) => updateField('ticketPrice', event.target.value)}
           error={errors.ticketPrice}
@@ -176,9 +176,9 @@ export function EventForm({ mode, initial, token, onSaved }: EventFormProps) {
         ) : null}
       </div>
 
-      <div>
-        <Button type="submit" variant="accent" size="lg" disabled={pending}>
-          {pending ? 'Saving...' : mode === 'create' ? 'Create event' : 'Save changes'}
+      <div className="flex flex-wrap gap-3">
+        <Button type="submit" variant="accent" size="lg" disabled={pending} className="flex-1">
+          {pending ? 'Saving...' : mode === 'create' ? 'Create event' : 'Update Event'}
         </Button>
       </div>
     </form>

@@ -9,6 +9,8 @@ import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { TextField } from '@/components/ui/field';
+import { CalendarIcon, LayoutDashboardIcon, PlusIcon, SparklesIcon, TicketIcon, UsersIcon } from '@/components/ui/icons';
+import { Logo } from '@/components/layout/logo';
 import { EventGridSkeleton } from '@/components/ui/skeleton';
 import { StatePanel } from '@/components/ui/state-panel';
 import { useSession } from '@/hooks/use-session';
@@ -114,62 +116,125 @@ export function AdminConsole() {
     );
   }
 
+  const totalAvailableSeats = events.reduce((sum, event) => sum + event.availableSeats, 0);
+  const categoryCount = new Set(events.map((event) => event.category)).size;
+  const soldOutCount = events.filter((event) => event.availableSeats <= 0).length;
+  const summary = [
+    { label: 'Upcoming Events', value: data?.pagination.total ?? events.length, Icon: CalendarIcon },
+    { label: 'Available Seats', value: totalAvailableSeats.toLocaleString('en-IN'), Icon: TicketIcon },
+    { label: 'Categories Live', value: categoryCount, Icon: SparklesIcon },
+    { label: 'Sold Out Events', value: soldOutCount, Icon: UsersIcon },
+  ];
+
   return (
-    <div className="flex flex-col gap-8">
-      {notice ? <Alert tone={notice.tone}>{notice.message}</Alert> : null}
+    <div className="grid items-start gap-6 xl:grid-cols-[15rem_1fr]">
+      <aside className="overflow-hidden rounded-[2rem] bg-plum p-5 text-white shadow-[0_28px_70px_rgb(18_8_38/0.28)] xl:sticky xl:top-28">
+        <Logo dark />
+        <nav aria-label="Organiser" className="mt-8 flex gap-2 overflow-x-auto xl:flex-col xl:overflow-visible">
+          <a href="#events-heading" className="btn-gradient inline-flex min-h-11 shrink-0 items-center gap-3 rounded-2xl px-4 text-sm font-bold text-white">
+            <LayoutDashboardIcon className="h-5 w-5" /> Dashboard
+          </a>
+          <button
+            type="button"
+            onClick={() => {
+              setNotice(null);
+              setSelected(null);
+            }}
+            className="inline-flex min-h-11 shrink-0 items-center gap-3 rounded-2xl px-4 text-left text-sm font-semibold text-white/78 transition hover:bg-white/10 hover:text-white"
+          >
+            <PlusIcon className="h-5 w-5" /> Create Event
+          </button>
+          <a href="#events-heading" className="inline-flex min-h-11 shrink-0 items-center gap-3 rounded-2xl px-4 text-sm font-semibold text-white/78 transition hover:bg-white/10 hover:text-white">
+            <CalendarIcon className="h-5 w-5" /> Manage Events
+          </a>
+          <a href="#add-seats-heading" className="inline-flex min-h-11 shrink-0 items-center gap-3 rounded-2xl px-4 text-sm font-semibold text-white/78 transition hover:bg-white/10 hover:text-white">
+            <TicketIcon className="h-5 w-5" /> Add Seats
+          </a>
+        </nav>
+        <div className="mt-8 hidden rounded-3xl border border-white/12 bg-white/8 p-4 xl:block">
+          <p className="text-sm font-bold">Live inventory</p>
+          <p className="mt-1 text-sm leading-relaxed text-white/65">
+            Seat counts below come from the API and update after bookings, cancellations and seat additions.
+          </p>
+        </div>
+      </aside>
 
-      <div className="grid gap-10 lg:grid-cols-[1fr_1.05fr]">
-        <section aria-labelledby="events-heading" className="min-w-0">
-          <div className="flex flex-wrap items-end justify-between gap-4 border-b border-line pb-4">
-            <div>
-              <h2 id="events-heading" className="font-display text-2xl">
-                Upcoming events
-              </h2>
-              <p className="mt-1 text-sm text-muted">Past events are not listed here.</p>
+      <div className="flex min-w-0 flex-col gap-6">
+        {notice ? <Alert tone={notice.tone}>{notice.message}</Alert> : null}
+
+        <section aria-label="Organiser summary" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          {summary.map(({ label, value, Icon }) => (
+            <article key={label} className="card-shadow card-lift rounded-[1.75rem] border border-line bg-white p-5">
+              <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-lavender text-violet">
+                <Icon className="h-6 w-6" />
+              </span>
+              <p className="mt-4 text-sm font-medium text-muted">{label}</p>
+              <p className="mt-1 text-3xl font-extrabold tracking-tight">{value}</p>
+            </article>
+          ))}
+        </section>
+
+        <div className="grid items-start gap-6 lg:grid-cols-[1fr_1.05fr]">
+          <section aria-labelledby="events-heading" className="card-shadow min-w-0 rounded-[2rem] border border-line bg-white p-6">
+            <div className="flex flex-wrap items-end justify-between gap-4">
+              <div>
+                <h2 id="events-heading" className="text-2xl font-extrabold">
+                  Recent Events
+                </h2>
+                <p className="mt-1 text-sm text-muted">Upcoming events only. Past events are not listed here.</p>
+              </div>
+              <Button
+                variant="outline"
+                onClick={() => {
+                  setNotice(null);
+                  setSelected(null);
+                }}
+              >
+                New event
+              </Button>
             </div>
-            <Button
-              variant="outline"
-              onClick={() => {
-                setNotice(null);
-                setSelected(null);
-              }}
-            >
-              New event
-            </Button>
-          </div>
 
-          <div className="mt-6">
-            <TextField
-              label="Filter by name or venue"
-              type="search"
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-            />
-          </div>
+            <div className="mt-6">
+              <TextField
+                label="Filter by name or venue"
+                type="search"
+                placeholder="Search your events..."
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+              />
+            </div>
 
-          <div className="mt-6">{renderEventList()}</div>
-        </section>
+            <div className="mt-6">{renderEventList()}</div>
+          </section>
 
-        <section aria-labelledby="editor-heading" className="min-w-0 border-t-2 border-ink pt-6 lg:border-t-0 lg:pt-0">
-          <h2 id="editor-heading" className="font-display text-2xl">
-            {selected ? `Edit ${selected.name}` : 'Create an event'}
-          </h2>
-          <EventForm
-            key={selected?.id ?? 'new-event'}
-            mode={selected ? 'edit' : 'create'}
-            initial={selected ?? undefined}
-            token={token}
-            onSaved={handleSaved}
-          />
-          {selected ? (
-            <AddSeatsForm
-              key={`${selected.id}-${selected.availableSeats}`}
-              event={selected}
+          <section aria-labelledby="editor-heading" className="card-shadow min-w-0 rounded-[2rem] border border-line bg-white p-6">
+            <p className="text-xs font-extrabold uppercase tracking-[0.16em] text-violet">
+              {selected ? 'Edit Event' : 'Create Event'}
+            </p>
+            <h2 id="editor-heading" className="mt-2 text-2xl font-extrabold">
+              {selected ? `Edit ${selected.name}` : 'Create an event'}
+            </h2>
+            <EventForm
+              key={selected?.id ?? 'new-event'}
+              mode={selected ? 'edit' : 'create'}
+              initial={selected ?? undefined}
               token={token}
-              onAdded={handleSeatsAdded}
+              onSaved={handleSaved}
             />
-          ) : null}
-        </section>
+            {selected ? (
+              <AddSeatsForm
+                key={`${selected.id}-${selected.availableSeats}`}
+                event={selected}
+                token={token}
+                onAdded={handleSeatsAdded}
+              />
+            ) : (
+              <div className="mt-8 rounded-3xl bg-lavender/65 p-5 text-sm leading-relaxed text-muted">
+                Select an existing event to add seats, or create a new event with its starting seat count.
+              </div>
+            )}
+          </section>
+        </div>
       </div>
 
       <ConfirmDialog

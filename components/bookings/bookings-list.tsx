@@ -81,7 +81,7 @@ export function BookingsList() {
       );
     }
     return (
-      <ul className="divide-y divide-line border-t-2 border-ink">
+      <ul className="flex flex-col gap-6">
         {bookings.map((booking) => (
           <BookingRow key={booking.id} booking={booking} onCancel={() => setCancelTarget(booking)} />
         ))}

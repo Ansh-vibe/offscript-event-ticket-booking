@@ -1,13 +1,17 @@
 'use client';
 
+import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
+import { Logo } from '@/components/layout/logo';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { TextField } from '@/components/ui/field';
 import { useSession } from '@/hooks/use-session';
+import { ArrowRightIcon } from '@/components/ui/icons';
 import { ApiError, login, register } from '@/lib/api';
+import { AUTH_VISUAL } from '@/lib/event-visuals';
 
 type AuthMode = 'login' | 'register';
 
@@ -108,64 +112,98 @@ export function AuthForm({ mode, nextPath }: AuthFormProps) {
     : `/register?next=${encodeURIComponent(nextPath)}`;
 
   return (
-    <section aria-labelledby="auth-heading" className="w-full max-w-md">
-      <h1 id="auth-heading" className="font-display text-4xl leading-tight">
-        {isRegister ? 'Create your account' : 'Sign in'}
-      </h1>
-
-      <div className="mt-6 flex flex-col gap-4">
-        {notice ? <Alert tone="info">{notice}</Alert> : null}
-        {errors.form ? (
-          <Alert tone="error" title="We could not continue">
-            {errors.form}
-          </Alert>
-        ) : null}
+    <section
+      aria-labelledby="auth-heading"
+      className="animate-rise card-shadow relative w-full max-w-[30rem] overflow-hidden rounded-[2rem] border border-line bg-white"
+    >
+      <div className="relative h-44 overflow-hidden bg-plum sm:h-52">
+        <Image src={AUTH_VISUAL.src} alt={AUTH_VISUAL.alt} fill priority sizes="480px" className="object-cover" />
+        <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-plum/85 via-violet-dark/25 to-transparent" />
+        <div className="absolute bottom-5 left-6 right-6 flex items-end justify-between gap-4 text-white">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-[0.18em] text-lilac">Live the moment</p>
+            <p className="mt-1 text-xl font-bold">Your next event is waiting.</p>
+          </div>
+          <span aria-hidden="true" className="hidden rounded-full border border-white/25 bg-white/15 px-3 py-1.5 text-xs font-bold backdrop-blur sm:inline-flex">
+            OFFSCRIPT
+          </span>
+        </div>
       </div>
 
-      <form noValidate onSubmit={handleSubmit} aria-busy={pending} className="mt-8 flex flex-col gap-5">
-        <TextField
-          label="Email"
-          name="email"
-          type="email"
-          autoComplete="email"
-          inputMode="email"
-          value={values.email}
-          onChange={(event) => updateField('email', event.target.value)}
-          error={errors.email}
-        />
-        <TextField
-          label="Password"
-          name="password"
-          type="password"
-          autoComplete={isRegister ? 'new-password' : 'current-password'}
-          value={values.password}
-          onChange={(event) => updateField('password', event.target.value)}
-          error={errors.password}
-          hint={isRegister ? 'At least 8 characters.' : undefined}
-        />
-        {isRegister ? (
+      <div className="px-6 py-7 sm:px-9 sm:py-9">
+        <div className="flex justify-center">
+          <Logo />
+        </div>
+        <h1 id="auth-heading" className="mt-6 text-center text-3xl font-extrabold leading-tight">
+          {isRegister ? 'Create Account' : 'Welcome Back'}
+        </h1>
+        <p className="mt-2 text-center text-sm leading-relaxed text-muted">
+          {isRegister ? 'Join OFFSCRIPT today and book your first event.' : 'Sign in to continue your journey.'}
+        </p>
+
+        <div className="mt-6 flex flex-col gap-4">
+          {notice ? <Alert tone="info">{notice}</Alert> : null}
+          {errors.form ? (
+            <Alert tone="error" title="We could not continue">
+              {errors.form}
+            </Alert>
+          ) : null}
+        </div>
+
+        <form noValidate onSubmit={handleSubmit} aria-busy={pending} className="mt-7 flex flex-col gap-5">
           <TextField
-            label="Confirm password"
-            name="confirmPassword"
-            type="password"
-            autoComplete="new-password"
-            value={values.confirmPassword}
-            onChange={(event) => updateField('confirmPassword', event.target.value)}
-            error={errors.confirmPassword}
+            label="Email"
+            name="email"
+            type="email"
+            autoComplete="email"
+            inputMode="email"
+            placeholder="Email address"
+            value={values.email}
+            onChange={(event) => updateField('email', event.target.value)}
+            error={errors.email}
           />
+          <TextField
+            label="Password"
+            name="password"
+            type="password"
+            autoComplete={isRegister ? 'new-password' : 'current-password'}
+            placeholder="Password"
+            value={values.password}
+            onChange={(event) => updateField('password', event.target.value)}
+            error={errors.password}
+            hint={isRegister ? 'At least 8 characters.' : undefined}
+          />
+          {isRegister ? (
+            <TextField
+              label="Confirm password"
+              name="confirmPassword"
+              type="password"
+              autoComplete="new-password"
+              placeholder="Confirm password"
+              value={values.confirmPassword}
+              onChange={(event) => updateField('confirmPassword', event.target.value)}
+              error={errors.confirmPassword}
+            />
+          ) : null}
+
+          <Button type="submit" size="lg" disabled={pending} className="mt-2 w-full">
+            {pending ? (isRegister ? 'Creating account...' : 'Signing in...') : isRegister ? 'Create account' : 'Sign in'}
+            {!pending ? <ArrowRightIcon className="h-5 w-5" /> : null}
+          </Button>
+        </form>
+
+        <p className="mt-7 text-center text-sm text-muted">
+          {isRegister ? 'Already have an account?' : "Don't have an account?"}{' '}
+          <Link href={otherModeHref} className="font-bold text-violet underline-offset-4 hover:underline">
+            {isRegister ? 'Sign in' : 'Sign Up'}
+          </Link>
+        </p>
+        {isRegister ? (
+          <p className="mt-3 text-center text-xs leading-relaxed text-muted">
+            Accounts are created as attendee accounts. Organiser access is granted separately.
+          </p>
         ) : null}
-
-        <Button type="submit" size="lg" disabled={pending} className="mt-2">
-          {pending ? (isRegister ? 'Creating account...' : 'Signing in...') : isRegister ? 'Create account' : 'Sign in'}
-        </Button>
-      </form>
-
-      <p className="mt-6 text-sm text-muted">
-        {isRegister ? 'Already have an account?' : 'New to OFFSCRIPT?'}{' '}
-        <Link href={otherModeHref} className="font-semibold text-cobalt underline underline-offset-4">
-          {isRegister ? 'Sign in' : 'Create an account'}
-        </Link>
-      </p>
+      </div>
     </section>
   );
 }
