@@ -4,3 +4,8 @@ out
 *.tsbuildinfo
 .env*.local
 !.env.example
+test-results/
+playwright-report/
+coverage/
+backend/coverage/
+next-env.d.ts

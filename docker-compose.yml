@@ -1,0 +1,38 @@
+# Local PostgreSQL for OFFSCRIPT: one development database and one isolated
+# test database. Credentials here are for local development only.
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: offscript
+      POSTGRES_PASSWORD: offscript_local_pw
+      POSTGRES_DB: offscript_dev
+    ports:
+      - "5432:5432"
+    volumes:
+      - offscript_dev_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U offscript -d offscript_dev"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  db-test:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: offscript
+      POSTGRES_PASSWORD: offscript_local_pw
+      POSTGRES_DB: offscript_test
+    ports:
+      - "5433:5432"
+    volumes:
+      - offscript_test_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U offscript -d offscript_test"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  offscript_dev_data:
+  offscript_test_data:
