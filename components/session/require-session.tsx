@@ -2,6 +2,8 @@
 
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, type ReactNode } from 'react';
+import Link from 'next/link';
+import { buttonClass } from '@/components/ui/button';
 import { StatePanel } from '@/components/ui/state-panel';
 import { useSession } from '@/hooks/use-session';
 
@@ -34,7 +36,12 @@ export function RequireSession({ children, role }: RequireSessionProps) {
       <StatePanel
         tone="error"
         title="Administrator access required"
-        description="This area is limited to organiser accounts. The API enforces the same rule on every action."
+        description="You need admin privileges to access this page. The API enforces the same rule on every action."
+        action={
+          <Link href="/" className={buttonClass({ variant: 'outline', size: 'lg' })}>
+            Go Home
+          </Link>
+        }
       />
     );
   }

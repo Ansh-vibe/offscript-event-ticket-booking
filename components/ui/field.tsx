@@ -8,7 +8,7 @@ interface FieldFrameProps {
 }
 
 const controlClass =
-  'min-h-11 w-full min-w-0 rounded-card border bg-surface px-3 py-2 text-base text-ink placeholder:text-muted';
+  'min-h-12 w-full min-w-0 rounded-2xl border bg-white px-4 py-3 text-base text-ink shadow-[inset_0_1px_2px_rgb(76_29_149/0.05)] transition placeholder:text-muted/70 hover:border-lilac focus:border-violet focus:outline-none focus:ring-4 focus:ring-violet/15';
 
 function useFieldIds({ id, error, hint }: Pick<FieldFrameProps, 'id' | 'error' | 'hint'>) {
   const generatedId = useId();
@@ -46,8 +46,8 @@ export function TextField({
 }: FieldFrameProps & InputHTMLAttributes<HTMLInputElement>) {
   const { fieldId, describedBy } = useFieldIds({ id, error, hint });
   return (
-    <div className="flex min-w-0 flex-col gap-1.5">
-      <label htmlFor={fieldId} className="text-sm font-semibold">
+    <div className="flex min-w-0 flex-col gap-2">
+      <label htmlFor={fieldId} className="text-sm font-semibold text-ink">
         {label}
       </label>
       <input
@@ -73,8 +73,8 @@ export function SelectField({
 }: FieldFrameProps & SelectHTMLAttributes<HTMLSelectElement>) {
   const { fieldId, describedBy } = useFieldIds({ id, error, hint });
   return (
-    <div className="flex min-w-0 flex-col gap-1.5">
-      <label htmlFor={fieldId} className="text-sm font-semibold">
+    <div className="flex min-w-0 flex-col gap-2">
+      <label htmlFor={fieldId} className="text-sm font-semibold text-ink">
         {label}
       </label>
       <select

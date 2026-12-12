@@ -10,19 +10,19 @@ interface ButtonStyleOptions {
 }
 
 const baseClass =
-  'inline-flex items-center justify-center gap-2 rounded-card border font-semibold transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-50';
+  'inline-flex items-center justify-center gap-2 rounded-full border font-semibold transition duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0';
 
 const variantClass: Record<ButtonVariant, string> = {
-  primary: 'border-cobalt bg-cobalt text-surface hover:border-ink hover:bg-ink',
-  accent: 'border-citron bg-citron text-ink hover:border-ink hover:bg-ink hover:text-citron',
-  outline: 'border-ink bg-transparent text-ink hover:bg-ink hover:text-background',
-  danger: 'border-danger bg-danger text-surface hover:border-ink hover:bg-ink',
-  ghost: 'border-transparent bg-transparent text-ink underline-offset-4 hover:underline',
+  primary: 'btn-gradient border-transparent text-white',
+  accent: 'btn-gradient border-transparent text-white',
+  outline: 'border-violet/30 bg-white text-violet-dark shadow-sm hover:border-violet hover:bg-lavender',
+  danger: 'border-danger bg-danger text-white shadow-[0_12px_28px_rgb(220_38_38/0.24)] hover:bg-red-700',
+  ghost: 'border-transparent bg-transparent text-violet-dark underline-offset-4 hover:bg-lavender hover:no-underline',
 };
 
 const sizeClass: Record<ButtonSize, string> = {
-  md: 'min-h-11 px-4 text-sm',
-  lg: 'min-h-12 px-6 text-base',
+  md: 'min-h-11 px-5 text-sm',
+  lg: 'min-h-12 px-7 text-base',
 };
 
 // Exposed so links can share button styling without nesting interactive elements.

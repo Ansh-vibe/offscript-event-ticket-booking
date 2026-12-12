@@ -43,13 +43,13 @@ export function ConfirmDialog({
         event.preventDefault();
         if (!pending) onCancel();
       }}
-      className="m-auto w-[min(92vw,28rem)] border border-ink bg-surface p-0 text-ink backdrop:bg-ink/40"
+      className="card-shadow m-auto w-[min(92vw,30rem)] overflow-hidden rounded-[2rem] border border-line bg-white p-0 text-ink backdrop:bg-plum/60 backdrop:backdrop-blur-sm"
     >
-      <div className="flex flex-col gap-5 p-6">
-        <h2 id={titleId} className="font-display text-2xl leading-tight">
+      <div className="flex flex-col gap-5 p-7 md:p-8">
+        <h2 id={titleId} className="text-2xl font-bold leading-tight">
           {title}
         </h2>
-        <div className="text-muted">{description}</div>
+        <div className="leading-relaxed text-muted">{description}</div>
         <div className="flex flex-wrap justify-end gap-3">
           <Button variant="ghost" onClick={onCancel} disabled={pending}>
             Keep it
