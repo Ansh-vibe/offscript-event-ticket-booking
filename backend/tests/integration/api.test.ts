@@ -1,5 +1,5 @@
 import request from 'supertest';
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import { createApp } from '../../src/app.js';
 import { prisma } from '../../src/utils/prisma.js';
 import { createEvent, createUser, daysFromNow, resetDatabase, uniqueCode, uniqueEmail } from '../helpers/db.js';

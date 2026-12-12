@@ -21,6 +21,7 @@ export async function startServer(app: Express): Promise<RunningServer> {
 
 export interface JsonResponse {
   status: number;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- test helper returns untyped JSON
   body: any;
 }
 
