@@ -69,18 +69,20 @@ export function FeaturedEvents() {
   }
 
   return (
-    <section aria-labelledby="featured-heading" className="border-t border-line bg-surface">
-      <div className="mx-auto max-w-6xl px-5 py-16">
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <h2 id="featured-heading" className="font-display text-3xl">
-            Coming up
+    <section aria-labelledby="featured-heading" className="mx-auto max-w-7xl px-5 pb-4">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <p className="text-sm font-bold uppercase tracking-[0.18em] text-violet">Handpicked for your calendar</p>
+          <h2 id="featured-heading" className="mt-2 text-3xl font-bold md:text-4xl">
+            Explore Amazing Events
           </h2>
-          <Link href="/events" className="font-semibold text-cobalt underline underline-offset-4">
-            All events
-          </Link>
+          <p className="mt-2 text-muted">Concerts · Sports · Tech · Arts · Comedy</p>
         </div>
-        <div className="mt-10">{renderContent()}</div>
+        <Link href="/events" className={buttonClass({ variant: 'outline' })}>
+          All events
+        </Link>
       </div>
+      <div className="mt-9">{renderContent()}</div>
     </section>
   );
 }
