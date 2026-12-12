@@ -14,7 +14,7 @@ export default async function EventPage({ params }: EventPageProps) {
   const { id } = await params;
 
   return (
-    <main id="main" className="mx-auto max-w-6xl px-5 py-12 md:py-16">
+    <main id="main" className="mx-auto max-w-7xl px-5 py-8 md:py-12">
       <RequireSession>
         <EventDetail eventId={id} />
       </RequireSession>

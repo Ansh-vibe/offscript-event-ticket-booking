@@ -15,13 +15,9 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
   const nextPath = safeNextPath(typeof params.next === 'string' ? params.next : undefined);
 
   return (
-    <main id="main" className="mx-auto grid min-h-[70dvh] max-w-5xl content-center gap-12 px-5 py-16 md:grid-cols-2 md:py-24">
-      <div className="max-w-md">
-        <p className="text-sm font-semibold uppercase tracking-[0.18em] text-cobalt">Welcome back</p>
-        <p className="mt-4 font-display text-4xl leading-tight text-balance">
-          Sign in to browse events and manage your bookings.
-        </p>
-      </div>
+    <main id="main" className="relative mx-auto flex min-h-[calc(100dvh-8rem)] w-full max-w-7xl items-center justify-center overflow-hidden px-5 py-10 md:py-16">
+      <div aria-hidden="true" className="absolute left-[8%] top-16 h-64 w-64 rounded-full bg-lilac/35 blur-3xl" />
+      <div aria-hidden="true" className="absolute bottom-10 right-[8%] h-72 w-72 rounded-full bg-fuchsia-300/30 blur-3xl" />
       <AuthForm mode="login" nextPath={nextPath} />
     </main>
   );
