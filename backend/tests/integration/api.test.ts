@@ -148,7 +148,7 @@ describe('bookings', () => {
     const event = await createEvent({ ticketPrice: '20.00', availableSeats: 10 });
 
     const response = await request(app)
-      .post(`/api/events/${event.id}/bookings`)
+      .post(`/api/events/${event.id}/book`)
       .set('Authorization', `Bearer ${user.token}`)
       .send({ tickets: 2 });
 
@@ -164,7 +164,7 @@ describe('bookings', () => {
     const event = await createEvent({ availableSeats: 1 });
 
     const response = await request(app)
-      .post(`/api/events/${event.id}/bookings`)
+      .post(`/api/events/${event.id}/book`)
       .set('Authorization', `Bearer ${user.token}`)
       .send({ tickets: 2 });
 
@@ -177,7 +177,7 @@ describe('bookings', () => {
     const event = await createEvent({ startsAt: daysFromNow(-1) });
 
     const response = await request(app)
-      .post(`/api/events/${event.id}/bookings`)
+      .post(`/api/events/${event.id}/book`)
       .set('Authorization', `Bearer ${user.token}`)
       .send({ tickets: 1 });
 
@@ -190,7 +190,7 @@ describe('bookings', () => {
     const stranger = await createUser();
     const event = await createEvent({ availableSeats: 5 });
     const booked = await request(app)
-      .post(`/api/events/${event.id}/bookings`)
+      .post(`/api/events/${event.id}/book`)
       .set('Authorization', `Bearer ${owner.token}`)
       .send({ tickets: 3 });
     const bookingId = booked.body.booking.id as string;
@@ -219,7 +219,7 @@ describe('bookings', () => {
     const admin = await createUser({ role: 'ADMIN' });
     const user = await createUser();
     const event = await createEvent();
-    await request(app).post(`/api/events/${event.id}/bookings`).set('Authorization', `Bearer ${user.token}`).send({ tickets: 1 });
+    await request(app).post(`/api/events/${event.id}/book`).set('Authorization', `Bearer ${user.token}`).send({ tickets: 1 });
 
     const response = await request(app).delete(`/api/events/${event.id}`).set('Authorization', `Bearer ${admin.token}`);
 
@@ -231,8 +231,8 @@ describe('bookings', () => {
     const user = await createUser();
     const other = await createUser();
     const event = await createEvent({ availableSeats: 10 });
-    await request(app).post(`/api/events/${event.id}/bookings`).set('Authorization', `Bearer ${user.token}`).send({ tickets: 1 });
-    await request(app).post(`/api/events/${event.id}/bookings`).set('Authorization', `Bearer ${other.token}`).send({ tickets: 1 });
+    await request(app).post(`/api/events/${event.id}/book`).set('Authorization', `Bearer ${user.token}`).send({ tickets: 1 });
+    await request(app).post(`/api/events/${event.id}/book`).set('Authorization', `Bearer ${other.token}`).send({ tickets: 1 });
 
     const response = await request(app).get('/api/bookings/me').set('Authorization', `Bearer ${user.token}`);
 

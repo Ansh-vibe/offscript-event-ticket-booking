@@ -22,7 +22,7 @@ describe('seat inventory under concurrency', () => {
     const responses = await Promise.all(
       buyers.map((buyer) =>
         request(app)
-          .post(`/api/events/${event.id}/bookings`)
+          .post(`/api/events/${event.id}/book`)
           .set('Authorization', `Bearer ${buyer.token}`)
           .send({ tickets: 1 }),
       ),
@@ -43,7 +43,7 @@ describe('seat inventory under concurrency', () => {
     const owner = await createUser();
     const event = await createEvent({ availableSeats: 4 });
     const booked = await request(app)
-      .post(`/api/events/${event.id}/bookings`)
+      .post(`/api/events/${event.id}/book`)
       .set('Authorization', `Bearer ${owner.token}`)
       .send({ tickets: 2 });
     const bookingId = booked.body.booking.id as string;

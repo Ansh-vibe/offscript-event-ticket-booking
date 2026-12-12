@@ -8,6 +8,11 @@ export const listEvents: RequestHandler = async (req, res) => {
   res.json(await eventService.searchEvents(filters, new Date()));
 };
 
+export const getEvent: RequestHandler = async (req, res) => {
+  const { id } = idParamsSchema.parse(req.params);
+  res.json({ event: await eventService.getEvent(id) });
+};
+
 export const createEvent: RequestHandler = async (req, res) => {
   const input = createEventSchema.parse(req.body);
   res.status(201).json({ event: await eventService.createEvent(input) });

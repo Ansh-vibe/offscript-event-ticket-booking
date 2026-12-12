@@ -16,6 +16,12 @@ function duplicateEventCode(): AppError {
   return new AppError(409, 'DUPLICATE_EVENT_CODE', 'An event with this code already exists');
 }
 
+export async function getEvent(id: string) {
+  const event = await prisma.event.findUnique({ where: { id } });
+  if (!event) throw eventNotFound();
+  return toEventDto(event);
+}
+
 export async function createEvent(input: CreateEventInput) {
   try {
     return toEventDto(await prisma.event.create({ data: input }));

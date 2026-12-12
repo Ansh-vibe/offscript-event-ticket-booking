@@ -7,8 +7,10 @@ export const eventRoutes = Router();
 
 eventRoutes.use(requireAuth);
 eventRoutes.get('/', eventController.listEvents);
+eventRoutes.get('/search', eventController.listEvents);
+eventRoutes.get('/:id', eventController.getEvent);
 eventRoutes.post('/', requireAdmin, eventController.createEvent);
 eventRoutes.put('/:id', requireAdmin, eventController.updateEvent);
 eventRoutes.delete('/:id', requireAdmin, eventController.deleteEvent);
-eventRoutes.post('/:id/seats', requireAdmin, eventController.addSeats);
-eventRoutes.post('/:id/bookings', bookingController.bookEvent);
+eventRoutes.post('/:id/add-seats', requireAdmin, eventController.addSeats);
+eventRoutes.post('/:id/book', bookingController.bookEvent);
