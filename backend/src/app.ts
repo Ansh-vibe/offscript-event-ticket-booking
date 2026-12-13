@@ -20,7 +20,9 @@ export function createApp(options: AppOptions = {}) {
   const app = express();
 
   app.set('trust proxy', env.NODE_ENV === 'production' ? 1 : false);
-  app.use(helmet());
+  // Vercel's Express preset type-checks with different interop settings;
+  // helmet's runtime export is callable in both environments.
+  app.use((helmet as unknown as () => express.RequestHandler)());
   app.use(
     cors({
       origin: env.CORS_ORIGINS,
