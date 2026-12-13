@@ -20,10 +20,10 @@ const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   PORT: z.coerce.number().int().min(1).max(65_535).default(4000),
   DATABASE_URL: z
-    .string({ required_error: 'DATABASE_URL is required' })
+    .string({ error: 'DATABASE_URL is required' })
     .refine((url) => /^postgres(ql)?:\/\//.test(url), 'DATABASE_URL must be a PostgreSQL connection string'),
   JWT_SECRET: z
-    .string({ required_error: 'JWT_SECRET is required' })
+    .string({ error: 'JWT_SECRET is required' })
     .min(32, 'JWT_SECRET must be at least 32 characters'),
   JWT_EXPIRES_IN: z.string().min(1).default('1h'),
   CORS_ORIGINS: originsSchema,
