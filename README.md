@@ -8,6 +8,13 @@ tickets against real seat inventory, and manage events as an organiser. Every
 booking is persisted in PostgreSQL; inventory can never be oversold, even
 under concurrent requests.
 
+## Live deployment
+
+- **Web:** https://offscript-web-three.vercel.app
+- **API:** https://offscript-api-one.vercel.app/api/health
+- **Database:** Supabase PostgreSQL (Mumbai), migrations and seed run during
+  the API project's Vercel build.
+
 ## Features
 
 - Premium purple, photo-led UI: dark concert hero, rounded event cards with
