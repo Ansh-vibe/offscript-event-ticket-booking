@@ -22,3 +22,16 @@ export function describeAvailability(seats: number): { label: string; tone: Avai
   if (seats <= 5) return { label: `Only ${seats} left`, tone: 'low' };
   return { label: `${seats} seats available`, tone: 'available' };
 }
+
+
+const badgeWeekdayFormatter = new Intl.DateTimeFormat('en-US', { weekday: 'short' });
+const badgeMonthFormatter = new Intl.DateTimeFormat('en-US', { month: 'short' });
+
+export function formatDateBadge(isoDate: string): { weekday: string; day: string; month: string } {
+  const date = new Date(isoDate);
+  return {
+    weekday: badgeWeekdayFormatter.format(date).toUpperCase(),
+    day: String(date.getDate()),
+    month: badgeMonthFormatter.format(date).toUpperCase(),
+  };
+}

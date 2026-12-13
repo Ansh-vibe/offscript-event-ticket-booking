@@ -33,14 +33,42 @@ export function readStoredSession(): StoredSession | null {
     if (!raw) return null;
     const parsed = JSON.parse(raw) as Partial<StoredSession>;
     if (typeof parsed.token !== 'string' || !parsed.user || isTokenExpired(parsed.token)) {
-      clearStoredSession();
+      window.localStorage.removeItem(STORAGE_KEY);
       return null;
     }
     return { token: parsed.token, user: parsed.user };
   } catch {
-    clearStoredSession();
+    try { window.localStorage.removeItem(STORAGE_KEY); } catch { /* storage unavailable */ }
     return null;
   }
+}
+
+// Tiny external store so React can read the browser-only session through
+// useSyncExternalStore: server markup renders signed-out, then hydration
+// swaps in the stored session without a setState-in-effect cascade.
+let cachedSession: StoredSession | null | undefined;
+const listeners = new Set<() => void>();
+
+function notifySessionListeners(): void {
+  cachedSession = undefined;
+  listeners.forEach((listener) => listener());
+}
+
+export function subscribeToSession(listener: () => void): () => void {
+  listeners.add(listener);
+  const onStorage = (event: StorageEvent) => {
+    if (event.key === STORAGE_KEY) notifySessionListeners();
+  };
+  window.addEventListener('storage', onStorage);
+  return () => {
+    listeners.delete(listener);
+    window.removeEventListener('storage', onStorage);
+  };
+}
+
+export function getSessionSnapshot(): StoredSession | null {
+  cachedSession ??= readStoredSession();
+  return cachedSession;
 }
 
 export function writeStoredSession(session: StoredSession): void {
@@ -49,6 +77,8 @@ export function writeStoredSession(session: StoredSession): void {
   } catch {
     // Storage can be unavailable (for example in restricted browser modes); the session then lasts for this page only.
   }
+  cachedSession = session;
+  listeners.forEach((listener) => listener());
 }
 
 export function clearStoredSession(): void {
@@ -57,4 +87,6 @@ export function clearStoredSession(): void {
   } catch {
     // Nothing to clear when storage is unavailable.
   }
+  cachedSession = null;
+  listeners.forEach((listener) => listener());
 }

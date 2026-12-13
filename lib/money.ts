@@ -20,3 +20,13 @@ export function calculateTotal(ticketPrice: string, tickets: number): string | n
   if (unitPrice === null || !Number.isInteger(tickets) || tickets < 1) return null;
   return formatMinorUnits(unitPrice * tickets);
 }
+
+
+export function formatMoney(amount: string): string {
+  const minorUnits = parseAmountToMinorUnits(amount.replace(/,/g, ''));
+  if (minorUnits === null) return amount;
+  const whole = Math.floor(minorUnits / 100);
+  const paise = minorUnits % 100;
+  const grouped = whole.toLocaleString('en-IN');
+  return paise === 0 ? `₹${grouped}` : `₹${grouped}.${String(paise).padStart(2, '0')}`;
+}
