@@ -1,0 +1,167 @@
+name: CI
+
+on:
+  push:
+    branches: [main, "v0/**", "feat/**"]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    name: Backend (unit + PostgreSQL integration + concurrency)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: offscript
+          POSTGRES_PASSWORD: ci_local_pw
+          POSTGRES_DB: offscript_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U offscript -d offscript_test"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql://offscript:ci_local_pw@localhost:5432/offscript_dev?schema=public
+      TEST_DATABASE_URL: postgresql://offscript:ci_local_pw@localhost:5432/offscript_test?schema=public
+      JWT_SECRET: ci-only-secret-at-least-32-characters-long
+      CORS_ORIGINS: http://localhost:3000
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+      - name: Create dev database alongside the test database
+        run: |
+          PGPASSWORD=ci_local_pw psql -h localhost -U offscript -d offscript_test \
+            -c 'CREATE DATABASE offscript_dev;'
+      - run: npm ci
+      - run: npx prisma generate
+      - run: npx prisma migrate deploy
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm run build
+      - run: npm run test:unit
+      # Integration + concurrency run against the real PostgreSQL service.
+      # The suite fails (never silently skips) if the database is unreachable.
+      - run: npm run test:integration
+      - run: npm run test:coverage
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: backend-coverage
+          path: backend/coverage/full/coverage-summary.json
+          if-no-files-found: ignore
+
+  frontend:
+    name: Frontend (lint, typecheck, tests, build)
+    runs-on: ubuntu-latest
+    env:
+      NEXT_PUBLIC_API_URL: http://localhost:4000
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+
+  audit:
+    name: Dependency audit (production)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            backend/package-lock.json
+      - name: Audit frontend production dependencies
+        run: npm audit --omit=dev --audit-level=high
+      - name: Audit backend production dependencies
+        working-directory: backend
+        run: npm audit --omit=dev --audit-level=high
+
+  e2e:
+    name: Playwright E2E (real API + PostgreSQL)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: offscript
+          POSTGRES_PASSWORD: ci_local_pw
+          POSTGRES_DB: offscript_dev
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U offscript -d offscript_dev"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql://offscript:ci_local_pw@localhost:5432/offscript_dev?schema=public
+      TEST_DATABASE_URL: postgresql://offscript:ci_local_pw@localhost:5432/offscript_test?schema=public
+      JWT_SECRET: ci-only-secret-ci-only-secret-ci-only
+      CORS_ORIGINS: http://localhost:3000
+      NEXT_PUBLIC_API_URL: http://localhost:4000
+      ADMIN_EMAIL: admin@offscript.local
+      ADMIN_PASSWORD: AdminLocal123!
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            backend/package-lock.json
+      - name: Install frontend dependencies
+        run: npm ci
+      - name: Install backend dependencies
+        working-directory: backend
+        run: npm ci
+      - name: Prepare database
+        working-directory: backend
+        run: |
+          PGPASSWORD=ci_local_pw psql -h localhost -U offscript -d offscript_dev -c 'CREATE DATABASE offscript_test;'
+          npx prisma generate
+          npx prisma migrate deploy
+          npm run db:seed
+      - name: Build backend and frontend
+        run: |
+          npm --prefix backend run build
+          npm run build
+      - name: Start API and web servers
+        run: |
+          (cd backend && PORT=4000 node dist/server.js > /tmp/offscript-api.log 2>&1 &)
+          (npm run start > /tmp/offscript-web.log 2>&1 &)
+          for i in $(seq 1 30); do curl -fsS http://localhost:4000/api/health && break || sleep 2; done
+          for i in $(seq 1 30); do curl -fsS http://localhost:3000/ > /dev/null && break || sleep 2; done
+          curl -fsS http://localhost:4000/api/ready
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Run booking E2E
+        run: npm run test:e2e
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-test-results
+          path: test-results/
+          if-no-files-found: ignore
